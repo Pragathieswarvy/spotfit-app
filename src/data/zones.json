@@ -1,0 +1,209 @@
+[
+  {
+    "id": "t-nagar",
+    "name": "T. Nagar",
+    "center": [13.0418, 80.2341],
+    "zoom": 15,
+    "benchmarkRent": 55000,
+    "pois": [
+      {
+        "id": "tn-anchor-1",
+        "name": "Pondy Bazaar Commercial Stretch",
+        "type": "anchor",
+        "category": "All",
+        "anchorType": "Commercial Market",
+        "weight": 15,
+        "lat": 13.0427,
+        "lng": 80.2367
+      },
+      {
+        "id": "tn-anchor-2",
+        "name": "Mambalam Suburban & Bus Hub",
+        "type": "anchor",
+        "category": "All",
+        "anchorType": "Metro / Bus Transit",
+        "weight": 12,
+        "lat": 13.0389,
+        "lng": 80.2286
+      },
+      {
+        "id": "tn-anchor-3",
+        "name": "Panagal Park Retail Junction",
+        "type": "anchor",
+        "category": "All",
+        "anchorType": "Commercial Market",
+        "weight": 10,
+        "lat": 13.0412,
+        "lng": 80.2335
+      },
+      {
+        "id": "tn-comp-1",
+        "name": "Usman Road Filter Coffee House",
+        "type": "competitor",
+        "category": "Cafe",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0405,
+        "lng": 80.2319
+      },
+      {
+        "id": "tn-comp-2",
+        "name": "Panagal MedPlus Pharmacy",
+        "type": "competitor",
+        "category": "Pharmacy",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0431,
+        "lng": 80.2345
+      },
+      {
+        "id": "tn-comp-3",
+        "name": "Ranganathan Street Health Mart",
+        "type": "competitor",
+        "category": "Pharmacy",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0397,
+        "lng": 80.2302
+      }
+    ]
+  },
+  {
+    "id": "adyar",
+    "name": "Adyar",
+    "center": [13.0012, 80.2565],
+    "zoom": 15,
+    "benchmarkRent": 40000,
+    "pois": [
+      {
+        "id": "ad-anchor-1",
+        "name": "IIT Madras Main Gate & Campus",
+        "type": "anchor",
+        "category": "All",
+        "anchorType": "College / Campus",
+        "weight": 14,
+        "lat": 13.0068,
+        "lng": 80.2422
+      },
+      {
+        "id": "ad-anchor-2",
+        "name": "Adyar Bus Depot & LB Road Junction",
+        "type": "anchor",
+        "category": "All",
+        "anchorType": "Metro / Bus Transit",
+        "weight": 12,
+        "lat": 13.0015,
+        "lng": 80.2572
+      },
+      {
+        "id": "ad-anchor-3",
+        "name": "Gandhi Nagar Shopping Avenue",
+        "type": "anchor",
+        "category": "All",
+        "anchorType": "Commercial Market",
+        "weight": 10,
+        "lat": 13.0049,
+        "lng": 80.2551
+      },
+      {
+        "id": "ad-comp-1",
+        "name": "LB Road Espresso Bar",
+        "type": "competitor",
+        "category": "Cafe",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0005,
+        "lng": 80.2588
+      },
+      {
+        "id": "ad-comp-2",
+        "name": "Sardar Patel Road Pharma",
+        "type": "competitor",
+        "category": "Pharmacy",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0053,
+        "lng": 80.2512
+      },
+      {
+        "id": "ad-comp-3",
+        "name": "Besant Avenue Crust Bakery",
+        "type": "competitor",
+        "category": "Bakery",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 12.9994,
+        "lng": 80.2621
+      }
+    ]
+  },
+  {
+    "id": "anna-nagar",
+    "name": "Anna Nagar",
+    "center": [13.085, 80.2101],
+    "zoom": 15,
+    "benchmarkRent": 45000,
+    "pois": [
+      {
+        "id": "an-anchor-1",
+        "name": "Anna Nagar East Metro Station",
+        "type": "anchor",
+        "category": "All",
+        "anchorType": "Metro / Bus Transit",
+        "weight": 12,
+        "lat": 13.0848,
+        "lng": 80.2185
+      },
+      {
+        "id": "an-anchor-2",
+        "name": "2nd Avenue Commercial Corridor",
+        "type": "anchor",
+        "category": "All",
+        "anchorType": "Commercial Market",
+        "weight": 10,
+        "lat": 13.0858,
+        "lng": 80.2118
+      },
+      {
+        "id": "an-comp-1",
+        "name": "2nd Ave Artisanal Roasters",
+        "type": "competitor",
+        "category": "Cafe",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0864,
+        "lng": 80.2135
+      },
+      {
+        "id": "an-comp-2",
+        "name": "Tower Park Corner Cafe",
+        "type": "competitor",
+        "category": "Cafe",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0869,
+        "lng": 80.2094
+      },
+      {
+        "id": "an-comp-3",
+        "name": "Shanthi Colony Brew Lounge",
+        "type": "competitor",
+        "category": "Cafe",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0837,
+        "lng": 80.2149
+      },
+      {
+        "id": "an-comp-4",
+        "name": "Roundtana Hearth Bakery",
+        "type": "competitor",
+        "category": "Bakery",
+        "anchorType": "Retail Competitor",
+        "weight": 0,
+        "lat": 13.0845,
+        "lng": 80.2171
+      }
+    ]
+  }
+]
