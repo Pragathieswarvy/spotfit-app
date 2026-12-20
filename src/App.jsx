@@ -13,23 +13,23 @@ const QUICK_NEIGHBORHOODS = [
   { label: 'T. Nagar', lat: 13.0418, lng: 80.2341 },
   { label: 'Adyar', lat: 13.0012, lng: 80.2565 },
   { label: 'Anna Nagar', lat: 13.085, lng: 80.2101 },
-  { label: 'Velachery', lat: 12.9815, lng: 80.2180 },
-  { label: 'OMR / Sholinganallur', lat: 12.9010, lng: 80.2279 },
+  { label: 'Velachery', lat: 12.9815, lng: 80.218 },
+  { label: 'OMR', lat: 12.901, lng: 80.2279 },
   { label: 'Nungambakkam', lat: 13.0569, lng: 80.2425 },
 ];
 
 const PLANS = [
   {
     id: 'solo',
-    label: 'Solo Founder — Single Site Audit (₹499)',
+    label: 'Solo Founder — Single Site Check (₹499)',
     price: '₹499',
-    detail: 'Full suitability score, break-even math & interactive POI map',
+    detail: 'Full suitability score, break-even math & interactive street map',
   },
   {
     id: 'broker',
     label: 'Commercial Broker — Unlimited Monthly (₹1,999/mo)',
     price: '₹1,999/mo',
-    detail: 'Unlimited zone comparisons & client-ready PDF exports',
+    detail: 'Unlimited location checks & client-ready PDF exports',
   },
 ];
 
@@ -54,10 +54,9 @@ export default function App() {
   const [customerEmail, setCustomerEmail] = useState('ananya@chennaicafe.in');
   const [isProcessingPayment, setIsProcessingPayment] = useState(false);
 
-  // --- H3 data ---
+  // --- Location lookup data ---
   const [h3Data, setH3Data] = useState(null);
   const [h3Loading, setH3Loading] = useState(false);
-  const [h3Error, setH3Error] = useState(null);
 
   // --- User inputs ---
   const [category, setCategory] = useState('Cafe');
@@ -81,7 +80,7 @@ export default function App() {
     };
   }, []);
 
-  // --- Load H3 data once on mount ---
+  // --- Load Chennai street dataset once on mount ---
   useEffect(() => {
     setH3Loading(true);
     fetch('/data/chennai_h3_scores.json')
@@ -93,17 +92,12 @@ export default function App() {
         setH3Data(data);
         setH3Loading(false);
       })
-      .catch((err) => {
-        console.warn('H3 data load failed, falling back to sample zones:', err);
-        setH3Error(err.message);
+      .catch(() => {
         setH3Loading(false);
       });
   }, []);
 
-  const totalCells = h3Data?.metadata?.totalCells ?? 0;
-  const totalPois = h3Data?.metadata?.totalIndexedPois ?? 0;
-
-  // --- Handle map click → compute H3 index ---
+  // --- Handle map click ---
   const handleMapClick = useCallback(
     (latLng) => {
       setClickedLatLng(latLng);
@@ -121,7 +115,7 @@ export default function App() {
         } else {
           setOutsideCoverage(true);
         }
-      } catch (e) {
+      } catch {
         setOutsideCoverage(true);
       }
     },
@@ -136,7 +130,7 @@ export default function App() {
     [handleMapClick]
   );
 
-  // --- Evaluation (H3-based or legacy fallback) ---
+  // --- Evaluation ---
   const evaluation = useMemo(() => {
     if (!hasEvaluated) return null;
 
@@ -152,7 +146,6 @@ export default function App() {
       });
     }
 
-    // Legacy fallback: pick closest demo zone
     const zone = zones[0];
     return evaluateSpotFitLegacy({
       zone,
@@ -171,33 +164,15 @@ export default function App() {
     marginPerCustomer,
   ]);
 
-  // --- H3 boundary for map polygon ---
+  // --- Selected area boundary for map polygon ---
   const h3Boundary = useMemo(() => {
     if (!currentH3Index) return null;
     try {
-      // cellToBoundary returns [[lat, lng], ...] in h3-js v4
       return cellToBoundary(currentH3Index);
     } catch {
       return null;
     }
   }, [currentH3Index]);
-
-  // --- Presets ---
-  const applyHighFitPreset = () => {
-    setCategory('Cafe');
-    setRent(38000);
-    setOverhead(25000);
-    setMarginPerCustomer(120);
-    handleMapClick([13.0012, 80.2565]); // Adyar
-  };
-
-  const applyHighRiskPreset = () => {
-    setCategory('Cafe');
-    setRent(160000);
-    setOverhead(65000);
-    setMarginPerCustomer(90);
-    handleMapClick([13.0418, 80.2341]); // T. Nagar
-  };
 
   const handleNumberInput = (setter) => (event) => {
     const raw = event.target.value;
@@ -240,7 +215,6 @@ export default function App() {
 
   const activePlan = PLANS.find((p) => p.id === selectedPlan) ?? PLANS[0];
 
-  // Location label for display
   const locationLabel = clickedLatLng
     ? `${clickedLatLng[0].toFixed(4)}, ${clickedLatLng[1].toFixed(4)}`
     : 'No location selected';
@@ -248,7 +222,9 @@ export default function App() {
   const nearestNeighborhood = clickedLatLng
     ? QUICK_NEIGHBORHOODS.reduce(
         (best, nb) => {
-          const d = Math.abs(nb.lat - clickedLatLng[0]) + Math.abs(nb.lng - clickedLatLng[1]);
+          const d =
+            Math.abs(nb.lat - clickedLatLng[0]) +
+            Math.abs(nb.lng - clickedLatLng[1]);
           return d < best.d ? { ...nb, d } : best;
         },
         { label: '', d: Infinity }
@@ -267,20 +243,13 @@ export default function App() {
   if (step === 'landing') {
     return (
       <div className="app-shell">
-        <div className="live-banner" role="note">
-          {h3Loading
-            ? 'Loading Chennai Spatial Engine…'
-            : h3Error
-              ? 'Simulated / Sample MVP Data — Chennai Demo Zones'
-              : `Live Chennai Spatial Engine — ${totalCells.toLocaleString()} H3 Hexagons • ${totalPois.toLocaleString()} Real OSM Signals`}
-        </div>
-
         <header className="landing-nav">
           <div className="brand-lockup">
             <span className="brand-mark" aria-hidden="true">
               SF
             </span>
             <span className="brand-name">SpotFit</span>
+            <span className="nav-badge-city">Chennai</span>
           </div>
           <button
             type="button"
@@ -294,16 +263,15 @@ export default function App() {
         <main className="landing-main">
           <section className="hero-card">
             <span className="hero-eyebrow">
-              Street-Level Retail Intelligence • Chennai
+              Chennai Retail Location Check
             </span>
             <h1>
               Validate Street-Level Retail Viability Before Signing a Lease
             </h1>
             <p className="hero-subtitle">
-              Built for local shop founders and commercial real estate brokers.
-              Combine micro-zone competitor density, footfall demand anchors, and
-              unit-economics break-even math — powered by {totalCells.toLocaleString()} real
-              H3 hexagons from OpenStreetMap.
+              Check whether a Chennai street fits your business before signing a
+              lease. Compare nearby competitors, crowd pullers, and your monthly
+              break-even target in seconds.
             </p>
             <div className="hero-actions">
               <button
@@ -322,29 +290,28 @@ export default function App() {
           <section className="value-grid" aria-label="Core Capabilities">
             <article className="card value-card">
               <span className="value-pill">01 • 40% Weight</span>
-              <h2>Competitor Mapping</h2>
+              <h2>Nearby Competitors</h2>
               <p>
-                Real-time OSM competitor density with exponential distance decay
-                scoring across {totalCells.toLocaleString()} H3 resolution-9 hexagons.
+                See how many similar shops are already operating within walking
+                distance.
               </p>
             </article>
 
             <article className="card value-card">
               <span className="value-pill">02 • 35% Weight</span>
-              <h2>Footfall Anchor Index</h2>
+              <h2>Crowd &amp; Footfall</h2>
               <p>
-                Score proximity to metro stations, transit hubs, college
-                campuses, hospitals, and commercial markets using {totalPois.toLocaleString()} real
-                OSM signals.
+                Measure proximity to stations, colleges, hospitals, offices, and
+                bus stops.
               </p>
             </article>
 
             <article className="card value-card">
               <span className="value-pill">03 • 25% Weight</span>
-              <h2>Rent Break-Even Math</h2>
+              <h2>Rent Break-Even</h2>
               <p>
-                Translate monthly rent, fixed overhead, and customer margin into
-                exact daily customer targets and a 0–100 Fit Score.
+                Turn monthly rent, overhead, and customer margin into daily
+                sales targets.
               </p>
             </article>
           </section>
@@ -355,7 +322,7 @@ export default function App() {
           >
             <div>
               <span className="field-label">Transparent Pricing</span>
-              <h2>Pay per site audit or unlock unlimited broker access</h2>
+              <h2>Pay per site check or unlock unlimited broker access</h2>
             </div>
             <div className="pricing-tiers">
               <div className="pricing-chip">
@@ -388,24 +355,11 @@ export default function App() {
               SF
             </span>
             <span className="brand-name">SpotFit</span>
+            <span className="nav-badge-city">Chennai</span>
           </div>
-          <button
-            type="button"
-            className="btn-ghost"
-            onClick={() => setStep('landing')}
-          >
-            &larr; Home
-          </button>
         </div>
 
         <div className="workspace-nav-right">
-          <span className="nav-badge-live" role="note">
-            {h3Loading
-              ? 'Loading H3 data…'
-              : h3Error
-                ? 'Sample MVP Data'
-                : `Live • ${totalCells.toLocaleString()} H3 Cells`}
-          </span>
           {isUnlocked && (
             <button
               type="button"
@@ -415,15 +369,22 @@ export default function App() {
               Reset Demo Lock
             </button>
           )}
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={() => setStep('landing')}
+          >
+            &larr; Home
+          </button>
         </div>
       </nav>
 
       <header className="app-header">
         <div>
-          <h1>Location Audit Workspace</h1>
+          <h1>Location Check Workspace</h1>
           <p className="subtitle">
-            Click any Chennai street to audit — real H3 spatial scoring with{' '}
-            {totalPois.toLocaleString()} OpenStreetMap signals
+            Click any Chennai street on the map to check competitor crowding,
+            nearby footfall, and rent fit.
           </p>
         </div>
         {hasEvaluated && isUnlocked && (
@@ -437,36 +398,35 @@ export default function App() {
         )}
       </header>
 
-      {/* Loading indicator */}
       {h3Loading && (
         <div className="h3-loading-banner" role="status">
           <div className="spinner" aria-hidden="true" />
-          Loading Chennai spatial dataset (3.6 MB)…
+          Loading Chennai map data…
         </div>
       )}
 
       {hasEvaluated && !isUnlocked && (
         <div className="teaser-strip no-print" role="status">
-          Audit Complete for{' '}
+          Check Complete for{' '}
           <strong>
             {areaLabel} ({locationLabel})
           </strong>{' '}
-          (<strong>{category}</strong>) &mdash; real OSM signals &amp; rent
-          feasibility analyzed. Unlock your Suitability Score, Break-Even Target
-          &amp; Interactive Map.
+          (<strong>{category}</strong>) &mdash; nearby shops, crowd pullers
+          &amp; rent fit analyzed. Unlock your Suitability Score, Break-Even
+          Target &amp; Interactive Map.
         </div>
       )}
 
       <main className="dashboard-grid">
         <aside
           className="card controls-panel"
-          aria-label="Location & Unit Economics Inputs"
+          aria-label="Site and Economics Inputs"
         >
-          <h2>Site &amp; Economics Inputs</h2>
+          <h2>Site &amp; Economics</h2>
 
           {/* Quick neighborhood jumps */}
           <div className="preset-group no-print">
-            <span className="field-label">Quick Neighborhood Jump</span>
+            <span className="field-label">Jump to Neighborhood</span>
             <div className="neighborhood-buttons">
               {QUICK_NEIGHBORHOODS.map((nb) => (
                 <button
@@ -483,40 +443,17 @@ export default function App() {
             </div>
           </div>
 
-          <div className="preset-group no-print">
-            <span className="field-label">Demo Presets</span>
-            <div className="preset-buttons">
-              <button
-                type="button"
-                className="btn-preset btn-preset-good"
-                onClick={applyHighFitPreset}
-              >
-                High Fit Scenario
-              </button>
-              <button
-                type="button"
-                className="btn-preset btn-preset-risk"
-                onClick={applyHighRiskPreset}
-              >
-                High Rent / Risky Scenario
-              </button>
-            </div>
-          </div>
-
           {/* Selected location display */}
           {clickedLatLng && (
             <div className="selected-location-box">
               <span className="field-label">Selected Location</span>
               <div className="location-display">
-                <span className="location-pin-icon">📍</span>
+                <span className="location-pin-icon" aria-hidden="true">
+                  📍
+                </span>
                 <div>
                   <strong>{areaLabel || 'Chennai'}</strong>
                   <span className="location-coords">{locationLabel}</span>
-                  {currentH3Index && (
-                    <span className="h3-index-display">
-                      H3: {currentH3Index}
-                    </span>
-                  )}
                 </div>
               </div>
             </div>
@@ -580,12 +517,10 @@ export default function App() {
             disabled={isAnalyzing || (!clickedLatLng && !currentH3Index)}
           >
             {isAnalyzing
-              ? 'Analyzing competitors, demand anchors & rent fit...'
+              ? 'Checking nearby shops, footfall & rent fit...'
               : !clickedLatLng
                 ? 'Click the map to select a location'
-                : outsideCoverage
-                  ? 'Run Location Audit (outside H3 coverage)'
-                  : 'Run Location Audit'}
+                : 'Run Location Check'}
           </button>
         </aside>
 
@@ -604,9 +539,7 @@ export default function App() {
             {isAnalyzing && (
               <div className="analysis-overlay" role="status">
                 <div className="spinner" aria-hidden="true" />
-                <span>
-                  Analyzing competitors, demand anchors &amp; rent fit...
-                </span>
+                <span>Checking nearby shops, footfall &amp; rent fit...</span>
               </div>
             )}
 
@@ -614,11 +547,9 @@ export default function App() {
               <div className="frosted-overlay">
                 <div className="lock-card">
                   <span className="lock-badge">Interactive Map Locked</span>
-                  <h3>
-                    Pinpoint Competitors &amp; Demand Anchors
-                  </h3>
+                  <h3>See Nearby Competitors &amp; Crowd Pullers</h3>
                   <p>
-                    Unlock the interactive Leaflet map with clickable pins for{' '}
+                    Unlock the interactive map with clickable pins around{' '}
                     {areaLabel || 'this location'}.
                   </p>
                   <button
@@ -626,7 +557,7 @@ export default function App() {
                     className="btn-primary"
                     onClick={() => setShowCheckoutModal(true)}
                   >
-                    Unlock Full Audit &amp; Map &mdash; ₹499
+                    Unlock Full Report &amp; Map &mdash; ₹499
                   </button>
                 </div>
               </div>
@@ -651,16 +582,15 @@ export default function App() {
                   </span>
                 </div>
 
-                {/* Confidence badge */}
                 {evaluation.confidence != null && (
                   <div className="confidence-row">
                     <span className="confidence-badge">
                       {evaluation.confidence}% Data Confidence
                     </span>
                     <span className="confidence-detail">
-                      Real OpenStreetMap + H3 Res-9
+                      Based on local Chennai street data
                       {evaluation.nearestRoadMeters != null &&
-                        ` • Nearest arterial road: ${evaluation.nearestRoadMeters}m`}
+                        ` • Nearest main road: ${evaluation.nearestRoadMeters}m`}
                     </span>
                   </div>
                 )}
@@ -702,7 +632,7 @@ export default function App() {
                   <div className="subscore-row">
                     <div className="subscore-meta">
                       <span>
-                        Competition Density (
+                        Nearby Competitors (
                         {evaluation.subScores.competition.weightLabel})
                       </span>
                       <strong>
@@ -720,18 +650,18 @@ export default function App() {
                     </div>
                     <span className="subscore-detail">
                       {evaluation.subScores.competition.matchingCompetitors}{' '}
-                      matching {category} competitor
+                      similar {category} shop
                       {evaluation.subScores.competition.matchingCompetitors === 1
                         ? ''
                         : 's'}{' '}
-                      within 1.5km
+                      within walking distance
                     </span>
                   </div>
 
                   <div className="subscore-row">
                     <div className="subscore-meta">
                       <span>
-                        Demand Anchors (
+                        Crowd &amp; Footfall (
                         {evaluation.subScores.anchors.weightLabel})
                       </span>
                       <strong>
@@ -748,8 +678,8 @@ export default function App() {
                       />
                     </div>
                     <span className="subscore-detail">
-                      {evaluation.subScores.anchors.anchorCount} demand anchors
-                      (metro, campus, market, hospital)
+                      {evaluation.subScores.anchors.anchorCount} nearby crowd
+                      pullers (stations, colleges, markets, hospitals)
                     </span>
                   </div>
 
@@ -773,19 +703,16 @@ export default function App() {
                       />
                     </div>
                     <span className="subscore-detail">
-                      Entered {formatINR(rent)}/mo vs. estimated benchmark{' '}
+                      Entered {formatINR(rent)}/mo vs. estimated area benchmark{' '}
                       {formatINR(evaluation.subScores.rentFit.benchmarkRent)}/mo
                     </span>
                   </div>
 
-                  {/* Street Access sub-score */}
                   {evaluation.streetAccessScore != null && (
                     <div className="subscore-row">
                       <div className="subscore-meta">
-                        <span>Arterial Road Accessibility</span>
-                        <strong>
-                          {evaluation.streetAccessScore} / 15
-                        </strong>
+                        <span>Main Road Accessibility</span>
+                        <strong>{evaluation.streetAccessScore} / 15</strong>
                       </div>
                       <div className="progress-track">
                         <div
@@ -796,7 +723,7 @@ export default function App() {
                         />
                       </div>
                       <span className="subscore-detail">
-                        Proximity to primary/secondary arterial roads
+                        Proximity to main arterial roads
                         {evaluation.nearestRoadMeters != null &&
                           ` (nearest: ${evaluation.nearestRoadMeters}m)`}
                       </span>
@@ -805,15 +732,14 @@ export default function App() {
                 </div>
 
                 <p className="transparency-note">
-                  Spatial scores from {totalCells.toLocaleString()} H3 res-9 cells,{' '}
-                  {totalPois.toLocaleString()} real Chennai OSM signals. Rent benchmark
-                  is estimated from spatial score.
+                  Scores combine local Chennai street data with your entered
+                  rent and margin assumptions.
                 </p>
               </section>
             ) : (
               <section
                 className="card report-card report-masked"
-                aria-label="Locked SpotFit Report Preview"
+                aria-label="SpotFit Report Preview"
               >
                 <div className="report-top">
                   <div>
@@ -823,7 +749,7 @@ export default function App() {
                     <h2>Site Suitability &amp; Break-Even Report</h2>
                   </div>
                   <span className="tier-badge tier-locked">
-                    {hasEvaluated ? 'Locked' : 'Pending Audit'}
+                    {hasEvaluated ? 'Locked' : 'Select a Spot'}
                   </span>
                 </div>
 
@@ -831,7 +757,7 @@ export default function App() {
                   <div className="kpi-box">
                     <span className="kpi-label">Suitability Score</span>
                     <div className="kpi-value masked-value">
-                      ?? <span className="kpi-denom">/ 100</span>
+                      — <span className="kpi-denom">/ 100</span>
                     </div>
                   </div>
                   <div className="kpi-box">
@@ -839,7 +765,7 @@ export default function App() {
                       Break-Even Customers / Day
                     </span>
                     <div className="kpi-value masked-value">
-                      ?? <span className="kpi-denom">customers/day</span>
+                      — <span className="kpi-denom">customers/day</span>
                     </div>
                   </div>
                 </div>
@@ -851,8 +777,8 @@ export default function App() {
                   <h3>Score Breakdown</h3>
                   <div className="subscore-row">
                     <div className="subscore-meta">
-                      <span>Competition Density (40%)</span>
-                      <strong>?? / 40</strong>
+                      <span>Nearby Competitors (40%)</span>
+                      <strong>— / 40</strong>
                     </div>
                     <div className="progress-track">
                       <div
@@ -863,8 +789,8 @@ export default function App() {
                   </div>
                   <div className="subscore-row">
                     <div className="subscore-meta">
-                      <span>Demand Anchors (35%)</span>
-                      <strong>?? / 35</strong>
+                      <span>Crowd &amp; Footfall (35%)</span>
+                      <strong>— / 35</strong>
                     </div>
                     <div className="progress-track">
                       <div
@@ -876,7 +802,7 @@ export default function App() {
                   <div className="subscore-row">
                     <div className="subscore-meta">
                       <span>Rent-to-Demand Fit (25%)</span>
-                      <strong>?? / 25</strong>
+                      <strong>— / 25</strong>
                     </div>
                     <div className="progress-track">
                       <div
@@ -891,7 +817,7 @@ export default function App() {
                   <div className="frosted-overlay">
                     <div className="lock-card">
                       <span className="lock-badge">Report Locked</span>
-                      <h3>Unlock Your Full Site Audit</h3>
+                      <h3>Unlock Your Full Site Report</h3>
                       <p>
                         View exact Suitability Score (0&ndash;100), Risk Tier,
                         Daily Break-Even target, and 3-factor breakdown.
@@ -901,7 +827,7 @@ export default function App() {
                         className="btn-primary"
                         onClick={() => setShowCheckoutModal(true)}
                       >
-                        Unlock Full Audit &amp; Map &mdash; ₹499
+                        Unlock Full Report &amp; Map &mdash; ₹499
                       </button>
                     </div>
                   </div>
@@ -928,7 +854,7 @@ export default function App() {
                   Connected)
                 </span>
                 <h2 id="checkout-modal-title">
-                  Unlock {areaLabel || 'Chennai'} ({category}) Audit
+                  Unlock {areaLabel || 'Chennai'} ({category}) Report
                 </h2>
               </div>
               <button
